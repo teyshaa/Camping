@@ -2,6 +2,7 @@ using System;
 using System.Data.SQLite;
 using System.IO;
 using HikeManager.DataAccess;
+using HikeManager.Infrastructure;
 
 namespace HikeManager.Tests.TestHelpers
 {
@@ -11,6 +12,7 @@ namespace HikeManager.Tests.TestHelpers
 
         public SqliteTestDatabase(bool initializeSchema = true)
         {
+            AppLogger.SetLogDirectory(Path.Combine(Path.GetTempPath(), "hikemanager_test_logs"));
             DatabasePath = Path.Combine(Path.GetTempPath(), $"hikemanager_test_{Guid.NewGuid():N}.db");
             DbConnectionFactory.SetCustomDatabasePath(DatabasePath);
 

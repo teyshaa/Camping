@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HikeManager.DataAccess;
+using HikeManager.Infrastructure;
 using HikeManager.Models;
 
 namespace HikeManager.Services
@@ -8,6 +9,8 @@ namespace HikeManager.Services
     public class RouteService : IRouteService
     {
         private readonly RouteRepository _repository;
+        public const int MaxDurationDays = 365;
+        public const double MaxLengthKm = 10000;
         public static readonly HashSet<string> AllowedDifficulties = new(StringComparer.OrdinalIgnoreCase)
         {
             "Легкий",
@@ -40,6 +43,7 @@ namespace HikeManager.Services
         {
             Validate(route);
             _repository.Insert(route);
+            AppLogger.Info($"Додано маршрут Id={route.Id}");
         }
 
         public void Update(Route route)
@@ -58,6 +62,7 @@ namespace HikeManager.Services
             }
 
             _repository.Update(route);
+            AppLogger.Info($"Оновлено маршрут Id={route.Id}");
         }
 
         public void Delete(int id)
@@ -74,6 +79,7 @@ namespace HikeManager.Services
             }
 
             _repository.SoftDelete(id);
+            AppLogger.Info($"Маршрут Id={id} перенесено в архів");
         }
 
         public void Restore(int id)
@@ -90,6 +96,7 @@ namespace HikeManager.Services
             }
 
             _repository.Restore(id);
+            AppLogger.Info($"Маршрут Id={id} відновлено з архіву");
         }
 
         public void HardDelete(int id)
@@ -112,6 +119,7 @@ namespace HikeManager.Services
             }
 
             _repository.Delete(id);
+            AppLogger.Warning($"Маршрут Id={id} видалено остаточно");
         }
 
         private static void Validate(Route route)
@@ -140,6 +148,25 @@ namespace HikeManager.Services
             {
                 throw new ValidationException("Довжина маршруту не може бути від'ємною.");
             }
+
+            if (route.DurationDays > MaxDurationDays)
+            {
+                throw new ValidationException($"Тривалість маршруту не може перевищувати {MaxDurationDays} днів.");
+            }
+
+            if (route.LengthKm.HasValue)
+            {
+                InputValidator.RequireFinite(route.LengthKm.Value, "Довжина, км");
+
+                if (route.LengthKm.Value > MaxLengthKm)
+                {
+                    throw new ValidationException($"Довжина маршруту не може перевищувати {MaxLengthKm:N0} км.");
+                }
+            }
+
+            route.Name = InputValidator.RequireText(route.Name, "Назва маршруту", 100);
+            route.Location = InputValidator.OptionalText(route.Location, "Місцевість", 150);
+            route.Difficulty = route.Difficulty.Trim();
         }
     }
 }

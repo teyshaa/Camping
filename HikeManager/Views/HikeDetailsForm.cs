@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using HikeManager.Models;
 using HikeManager.Services;
+using HikeManager.Infrastructure;
 
 namespace HikeManager.Views
 {
@@ -59,8 +60,14 @@ namespace HikeManager.Views
         private Panel BuildHeaderCard()
         {
             Route? route = null;
-            try { route = _routeService.GetById(_hike.RouteId); }
-            catch {  }
+            try
+            {
+                route = _routeService.GetById(_hike.RouteId);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Warning($"Не вдалося завантажити маршрут RouteId={_hike.RouteId} для картки походу", ex);
+            }
 
             string difficulty = route?.Difficulty ?? "—";
             string location   = route?.Location   ?? "—";

@@ -317,3 +317,8 @@ FodyWeavers.xsd
 *.db
 bin/
 obj/
+
+*.db-journal
+*.db-wal
+*.db-shm
+Звіт_похід_*.txt

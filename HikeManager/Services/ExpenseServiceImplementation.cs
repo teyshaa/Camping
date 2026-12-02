@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using HikeManager.DataAccess;
+using HikeManager.Infrastructure;
 using HikeManager.Models;
 
 namespace HikeManager.Services
 {
     public class ExpenseService : IExpenseService
     {
+        public const decimal MaxAmount = 1_000_000m;
         private readonly ExpenseRepository _repository;
 
         public static readonly string[] Categories =
@@ -37,6 +39,7 @@ namespace HikeManager.Services
         {
             Validate(expense);
             _repository.Insert(expense);
+            AppLogger.Info($"Додано витрату категорії «{expense.Category}» до походу HikeId={expense.HikeId}");
         }
 
         public void Update(Expense expense)
@@ -46,6 +49,7 @@ namespace HikeManager.Services
 
             Validate(expense);
             _repository.Update(expense);
+            AppLogger.Info($"Оновлено витрату Id={expense.Id}, HikeId={expense.HikeId}");
         }
 
         public void Delete(int id)
@@ -54,6 +58,7 @@ namespace HikeManager.Services
                 throw new ValidationException("Некоректний ID витрати.");
 
             _repository.Delete(id);
+            AppLogger.Info($"Видалено витрату Id={id}");
         }
 
         public static decimal ParseAmount(string text)
@@ -90,6 +95,16 @@ namespace HikeManager.Services
             if (expense.Amount <= 0)
                 throw new ValidationException(
                     "Сума витрати повинна бути більшою за нуль.");
+
+            if (expense.Amount > MaxAmount)
+                throw new ValidationException(
+                    $"Сума витрати не може перевищувати {MaxAmount:N0} грн.");
+
+            if (decimal.Round(expense.Amount, 2) != expense.Amount)
+                throw new ValidationException(
+                    "Сума витрати може містити не більше двох знаків після коми.");
+
+            expense.Description = InputValidator.OptionalText(expense.Description, "Опис", 250);
         }
     }
 }
