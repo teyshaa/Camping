@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using HikeManager.Models;
 using HikeManager.Services;
+using HikeManager.Infrastructure;
 
 namespace HikeManager.Views
 {
@@ -218,7 +219,7 @@ namespace HikeManager.Views
 
             if (result == DialogResult.Yes)
             {
-                _hikeService.Delete(selected.Id);
+                ErrorHandler.TryRun(() => _hikeService.Delete(selected.Id), "Не вдалося видалити похід", this);
                 LoadData();
             }
         }

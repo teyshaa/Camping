@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using HikeManager.Models;
 using HikeManager.Services;
+using HikeManager.Infrastructure;
 
 namespace HikeManager.Views
 {
@@ -184,11 +185,7 @@ namespace HikeManager.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Не вдалося завантажити маршрути: " + ex.Message,
-                    "Помилка",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                ErrorHandler.Handle(ex, "Не вдалося завантажити маршрути", this);
             }
         }
 
@@ -226,21 +223,9 @@ namespace HikeManager.Views
                 DialogResult = DialogResult.OK;
                 Close();
             }
-            catch (ValidationException valEx)
-            {
-                MessageBox.Show(
-                    valEx.Message,
-                    "Помилка валідації",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-            }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Помилка збереження: " + ex.Message,
-                    "Помилка",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                ErrorHandler.Handle(ex, "Не вдалося зберегти похід", this);
             }
         }
 

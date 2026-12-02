@@ -1,3 +1,5 @@
+using HikeManager.Infrastructure;
+
 namespace HikeManager
 {
     internal static class Program
@@ -12,7 +14,26 @@ namespace HikeManager
             }
 
             ApplicationConfiguration.Initialize();
-            HikeManager.DataAccess.DatabaseInitializer.Initialize();
+            ErrorHandler.RegisterGlobalHandlers();
+            AppLogger.Info($"Запуск HikeManager {Application.ProductVersion}, ОС: {Environment.OSVersion}");
+
+            try
+            {
+                HikeManager.DataAccess.DatabaseInitializer.Initialize();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Не вдалося підготувати базу даних. Програма буде закрита.\n\n" +
+                    ErrorHandler.GetUserMessage(ex) +
+                    "\n\nЖурнал: " + AppLogger.LogDirectory,
+                    "Помилка бази даних",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
+
+            Application.ApplicationExit += (sender, e) => AppLogger.Info("Завершення роботи HikeManager");
             Application.Run(new Form1());
         }
 

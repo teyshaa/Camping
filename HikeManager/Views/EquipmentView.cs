@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Forms;
 using HikeManager.Models;
 using HikeManager.Services;
+using HikeManager.Infrastructure;
 
 namespace HikeManager.Views
 {
@@ -198,7 +199,7 @@ namespace HikeManager.Views
 
             if (result == DialogResult.Yes)
             {
-                _service.Delete(selected.Id);
+                ErrorHandler.TryRun(() => _service.Delete(selected.Id), "Не вдалося видалити спорядження", this);
                 RefreshGrid();
             }
         }
@@ -207,7 +208,10 @@ namespace HikeManager.Views
         {
             if (_currentHikeId <= 0) return;
 
-            int added = _service.AddBasicKit(_currentHikeId);
+            int added = 0;
+            if (!ErrorHandler.TryRun(() => added = _service.AddBasicKit(_currentHikeId), "Не вдалося додати базовий набір", this))
+                return;
+
             RefreshGrid();
 
             if (added > 0)

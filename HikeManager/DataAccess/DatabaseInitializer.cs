@@ -1,11 +1,18 @@
 using System;
 using System.Data.SQLite;
-using System.Windows.Forms;
+using System.Text.RegularExpressions;
+using HikeManager.Infrastructure;
 
 namespace HikeManager.DataAccess
 {
     public static class DatabaseInitializer
     {
+        private static readonly Regex SafeIdentifier = new("^[A-Za-z_][A-Za-z0-9_]*$", RegexOptions.Compiled);
+        private static readonly HashSet<string> AllowedColumnDefinitions = new(StringComparer.Ordinal)
+        {
+            "INTEGER NOT NULL DEFAULT 0"
+        };
+
         public static void Initialize()
         {
             try
@@ -58,7 +65,6 @@ namespace HikeManager.DataAccess
                             FOREIGN KEY(HikeId) REFERENCES HIKES(Id) ON DELETE CASCADE
                         );
 
-                        -- 2. Індекси для прискорення вибірки за HikeId
                         CREATE INDEX IF NOT EXISTS idx_participants_hikeid ON PARTICIPANTS(HikeId);
                         CREATE INDEX IF NOT EXISTS idx_equipment_hikeid ON EQUIPMENT_ITEMS(HikeId);
                         CREATE INDEX IF NOT EXISTS idx_expenses_hikeid ON EXPENSES(HikeId);
@@ -73,15 +79,21 @@ namespace HikeManager.DataAccess
 
                     SeedDemoHikesIfEmpty(connection);
                 }
+
+                AppLogger.Info("Базу даних ініціалізовано");
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Помилка ініціалізації бази даних: " + ex.Message, "Помилка БД", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppLogger.Error("Помилка ініціалізації бази даних", ex);
+                throw;
             }
         }
 
         private static void EnsureColumnExists(SQLiteConnection connection, string table, string column, string columnDef)
         {
+            if (!SafeIdentifier.IsMatch(table) || !SafeIdentifier.IsMatch(column) || !AllowedColumnDefinitions.Contains(columnDef))
+                throw new ArgumentException("Недопустимий ідентифікатор у схемі бази даних.");
+
             try
             {
                 using (var cmd = new SQLiteCommand($"PRAGMA table_info({table});", connection))
@@ -94,9 +106,11 @@ namespace HikeManager.DataAccess
                     }
                 }
                 ExecuteCommand($"ALTER TABLE {table} ADD COLUMN {column} {columnDef};", connection);
+                AppLogger.Info($"Міграція схеми: додано стовпець {table}.{column}");
             }
-            catch
+            catch (SQLiteException ex)
             {
+                AppLogger.Warning($"Не вдалося перевірити або додати стовпець {table}.{column}", ex);
             }
         }
 
@@ -114,6 +128,7 @@ namespace HikeManager.DataAccess
                         ('Полонина Боржава', 'Закарпаття, Воловець', 'Легкий', 1, 12.0);
                     ";
                     ExecuteCommand(insertSeed, connection);
+                    AppLogger.Info("Додано демонстраційні маршрути");
                 }
             }
         }
@@ -187,6 +202,8 @@ namespace HikeManager.DataAccess
                             cmd.Parameters.AddWithValue("@hId", hikeId);
                             cmd.ExecuteNonQuery();
                         }
+
+                        AppLogger.Info("Додано демонстраційні походи");
                     }
                 }
             }

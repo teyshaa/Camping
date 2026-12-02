@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using HikeManager.Models;
 using HikeManager.DataAccess;
+using HikeManager.Infrastructure;
 
 namespace HikeManager.Services
 {
@@ -29,12 +30,15 @@ namespace HikeManager.Services
         {
             Validate(p);
             _repository.Insert(p);
+            AppLogger.Info($"Додано учасника до походу HikeId={p.HikeId}");
         }
 
         public void Update(Participant p)
         {
+            InputValidator.RequirePositiveId(p.Id, "Некоректний ідентифікатор учасника.");
             Validate(p);
             _repository.Update(p);
+            AppLogger.Info($"Оновлено учасника Id={p.Id}, HikeId={p.HikeId}");
         }
 
         public void Save(Participant p)
@@ -47,7 +51,9 @@ namespace HikeManager.Services
 
         public void Delete(int id)
         {
+            InputValidator.RequirePositiveId(id, "Некоректний ідентифікатор учасника.");
             _repository.Delete(id);
+            AppLogger.Info($"Видалено учасника Id={id}");
         }
 
         private void Validate(Participant p)
@@ -77,6 +83,18 @@ namespace HikeManager.Services
                     throw new ValidationException("Некоректний формат телефону. Дозволені лише цифри, +, пробіли, дужки та дефіси.");
                 }
             }
+            else
+            {
+                p.Phone = null;
+            }
+
+            if (InputValidator.ContainsControlCharacters(p.FullName))
+            {
+                throw new ValidationException("ПІБ учасника містить недопустимі службові символи.");
+            }
+
+            p.Note = InputValidator.OptionalText(p.Note, "Примітка", 250);
+            InputValidator.RequirePositiveId(p.HikeId, "Не вибрано похід для учасника.");
         }
     }
 }

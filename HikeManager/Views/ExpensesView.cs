@@ -6,6 +6,7 @@ using System.Text;
 using System.Windows.Forms;
 using HikeManager.Models;
 using HikeManager.Services;
+using HikeManager.Infrastructure;
 
 namespace HikeManager.Views
 {
@@ -193,11 +194,7 @@ namespace HikeManager.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Не вдалося завантажити витрати: " + ex.Message,
-                    "Помилка",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                ErrorHandler.Handle(ex, "Не вдалося завантажити витрати", this);
             }
         }
 
@@ -243,11 +240,7 @@ namespace HikeManager.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Не вдалося видалити витрату: " + ex.Message,
-                    "Помилка",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                ErrorHandler.Handle(ex, "Не вдалося видалити витрату", this);
             }
         }
 
@@ -302,6 +295,8 @@ namespace HikeManager.Views
                     report,
                     Encoding.UTF8);
 
+                AppLogger.Info($"Експортовано звіт для походу Id={hike.Id} у файл «{Path.GetFileName(dialog.FileName)}»");
+
                 MessageBox.Show(
                     "Звіт успішно збережено!",
                     "Успіх",
@@ -310,11 +305,7 @@ namespace HikeManager.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Помилка експорту: " + ex.Message,
-                    "Помилка",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                ErrorHandler.Handle(ex, "Не вдалося експортувати звіт", this);
             }
         }
     }

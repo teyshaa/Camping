@@ -62,7 +62,9 @@ namespace HikeManager.Tests.EdgeCases
         [Theory]
         [InlineData(0, false)]
         [InlineData(1, true)]
-        [InlineData(int.MaxValue, true)]
+        [InlineData(365, true)]
+        [InlineData(366, false)]
+        [InlineData(int.MaxValue, false)]
         [Trait("Category", "EdgeCase")]
         public void Edge03_RouteDurationDays_BoundaryValuesZeroOneAndMaxInt(int duration, bool expectedValid)
         {

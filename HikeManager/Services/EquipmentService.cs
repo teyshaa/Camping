@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HikeManager.Models;
 using HikeManager.DataAccess;
+using HikeManager.Infrastructure;
 
 namespace HikeManager.Services
 {
@@ -44,15 +45,18 @@ namespace HikeManager.Services
                 _repository.Update(duplicate);
                 item.Id = duplicate.Id;
                 item.Quantity = duplicate.Quantity;
+                AppLogger.Info($"Збільшено кількість спорядження Id={duplicate.Id} до {duplicate.Quantity}, HikeId={item.HikeId}");
             }
             else
             {
                 _repository.Insert(item);
+                AppLogger.Info($"Додано спорядження до походу HikeId={item.HikeId}");
             }
         }
 
         public void Update(EquipmentItem item)
         {
+            InputValidator.RequirePositiveId(item.Id, "Некоректний ідентифікатор спорядження.");
             Validate(item);
 
             var existingItems = _repository.GetByHike(item.HikeId);
@@ -64,6 +68,7 @@ namespace HikeManager.Services
             }
 
             _repository.Update(item);
+            AppLogger.Info($"Оновлено спорядження Id={item.Id}, HikeId={item.HikeId}");
         }
 
         public void Save(EquipmentItem item)
@@ -76,11 +81,14 @@ namespace HikeManager.Services
 
         public void Delete(int id)
         {
+            InputValidator.RequirePositiveId(id, "Некоректний ідентифікатор спорядження.");
             _repository.Delete(id);
+            AppLogger.Info($"Видалено спорядження Id={id}");
         }
 
         public int AddBasicKit(int hikeId)
         {
+            InputValidator.RequirePositiveId(hikeId, "Не вибрано похід.");
             var existing = _repository.GetByHike(hikeId);
             var existingNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var item in existing)
@@ -107,6 +115,7 @@ namespace HikeManager.Services
                 }
             }
 
+            AppLogger.Info($"Додано базовий набір спорядження: {addedCount} позицій, HikeId={hikeId}");
             return addedCount;
         }
 
@@ -132,6 +141,13 @@ namespace HikeManager.Services
             {
                 throw new ValidationException("Кількість не може перевищувати 1000.");
             }
+
+            if (InputValidator.ContainsControlCharacters(item.Name))
+            {
+                throw new ValidationException("Назва спорядження містить недопустимі службові символи.");
+            }
+
+            InputValidator.RequirePositiveId(item.HikeId, "Не вибрано похід для спорядження.");
         }
     }
 }

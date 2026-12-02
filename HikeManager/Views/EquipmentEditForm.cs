@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using HikeManager.Models;
 using HikeManager.Services;
+using HikeManager.Infrastructure;
 
 namespace HikeManager.Views
 {
@@ -121,13 +122,9 @@ namespace HikeManager.Views
                 DialogResult = DialogResult.OK;
                 Close();
             }
-            catch (ValidationException ex)
-            {
-                MessageBox.Show(ex.Message, "Помилка валідації", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
             catch (Exception ex)
             {
-                MessageBox.Show("Помилка збереження: " + ex.Message, "Помилка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ErrorHandler.Handle(ex, "Не вдалося зберегти спорядження", this);
             }
         }
     }
