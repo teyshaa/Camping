@@ -39,46 +39,12 @@ namespace HikeManager.Views
             BackColor = Theme.BackgroundColor;
             Font = Theme.RegularFont;
 
-            Label lblName = new Label
-            {
-                Text = "Назва спорядження *",
-                Location = new Point(24, 18),
-                AutoSize = true,
-                Font = Theme.BoldFont,
-                ForeColor = Theme.TextPrimary
-            };
-
-            _txtName = new TextBox
-            {
-                Location = new Point(24, 42),
-                Width = 315,
-                Font = Theme.RegularFont
-            };
-
-            Label lblQty = new Label
-            {
-                Text = "Кількість *",
-                Location = new Point(24, 82),
-                AutoSize = true,
-                Font = Theme.BoldFont,
-                ForeColor = Theme.TextPrimary
-            };
-
-            _numQuantity = new NumericUpDown
-            {
-                Location = new Point(24, 106),
-                Width = 140,
-                Font = Theme.RegularFont,
-                Minimum = 1,
-                Maximum = 1000,
-                Value = Item.Quantity >= 1 ? Item.Quantity : 1
-            };
+            _txtName = new TextBox();
+            _numQuantity = new NumericUpDown { Minimum = 1, Maximum = 1000 };
 
             _btnSave = new Button
             {
                 Text = "Зберегти",
-                Location = new Point(130, 155),
-                Width = 100,
                 DialogResult = DialogResult.None
             };
             Theme.StylePrimaryButton(_btnSave);
@@ -87,8 +53,6 @@ namespace HikeManager.Views
             _btnCancel = new Button
             {
                 Text = "Скасувати",
-                Location = new Point(240, 155),
-                Width = 100,
                 DialogResult = DialogResult.Cancel
             };
             Theme.StyleSecondaryButton(_btnCancel);
@@ -97,12 +61,8 @@ namespace HikeManager.Views
             AcceptButton = _btnSave;
             CancelButton = _btnCancel;
 
-            Controls.Add(lblName);
-            Controls.Add(_txtName);
-            Controls.Add(lblQty);
-            Controls.Add(_numQuantity);
-            Controls.Add(_btnSave);
-            Controls.Add(_btnCancel);
+            ViewLayout.LayoutEditor(this, null, _btnSave, _btnCancel,
+                ("Назва спорядження *", _txtName), ("Кількість *", _numQuantity));
         }
 
         private void LoadData()

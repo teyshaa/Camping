@@ -33,33 +33,23 @@ namespace HikeManager
                 BackColor = Theme.PrimaryColor
             };
 
-            Panel logoPanel = new Panel
+            var logoPanel = new FlowLayoutPanel
             {
-                Dock = DockStyle.Top,
-                Height = 85,
-                Padding = new Padding(20, 18, 10, 10)
+                Dock = DockStyle.Top, AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.TopDown, WrapContents = false,
+                Padding = new Padding(16, 14, 8, 12)
             };
-
-            Label logoTitle = new Label
+            logoPanel.Controls.Add(new Label
             {
-                Text = "HikeManager",
-                Font = new Font("Segoe UI", 16, FontStyle.Bold),
-                ForeColor = Color.White,
-                AutoSize = true,
-                Location = new Point(16, 16)
-            };
-
-            Label logoSubtitle = new Label
+                Text = "HikeManager", Font = new Font("Segoe UI", 16, FontStyle.Bold),
+                ForeColor = Color.White, AutoSize = true, Margin = Padding.Empty
+            });
+            logoPanel.Controls.Add(new Label
             {
-                Text = "Планування та логістика",
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Regular),
-                ForeColor = Color.FromArgb(180, 210, 195),
-                AutoSize = true,
-                Location = new Point(18, 46)
-            };
-
-            logoPanel.Controls.Add(logoTitle);
-            logoPanel.Controls.Add(logoSubtitle);
+                Text = "Планування та логістика", Font = Theme.SmallFont,
+                ForeColor = Color.FromArgb(180, 210, 195), AutoSize = true, Margin = Padding.Empty
+            });
 
             Button btnRoutes = CreateMenuButton("Маршрути", () => ShowView(new RoutesView()));
             Button btnHikes = CreateMenuButton("Походи", () => ShowView(new HikesView(showHistory: false)));
@@ -79,7 +69,8 @@ namespace HikeManager
             Controls.Add(_mainArea);
             Controls.Add(sideMenu);
 
-            btnRoutes.PerformClick();
+            SetActiveButton(btnRoutes);
+            ShowView(new RoutesView());
         }
 
         private Button CreateMenuButton(string text, Action onClickAction)

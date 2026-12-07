@@ -57,6 +57,28 @@ namespace HikeManager
             btn.Height = 38;
         }
 
+        public static void FitColumnHeaders(DataGridView grid)
+        {
+            // Set minimums before asking the grid to distribute the remaining width.
+            grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
+            foreach (DataGridViewColumn column in grid.Columns)
+            {
+                if (!column.Visible) continue;
+                int width = 0;
+                foreach (var word in column.HeaderText.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                    width = Math.Max(width, TextRenderer.MeasureText(word, HeaderFont).Width);
+
+                // Leave space for cell padding and the native sort indicator.
+                width += grid.ColumnHeadersDefaultCellStyle.Padding.Horizontal + grid.LogicalToDeviceUnits(20);
+                if (column.ValueType == typeof(DateTime))
+                    width = Math.Max(width, TextRenderer.MeasureText("00.00.0000", grid.Font).Width
+                        + grid.DefaultCellStyle.Padding.Horizontal);
+
+                column.MinimumWidth = width;
+            }
+            grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        }
+
         public static void StyleDataGridView(DataGridView grid)
         {
             grid.BackgroundColor = CardBackground;
@@ -78,8 +100,11 @@ namespace HikeManager
             grid.ColumnHeadersDefaultCellStyle.BackColor = PrimaryColor;
             grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
             grid.ColumnHeadersDefaultCellStyle.Font = HeaderFont;
-            grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(6);
-            grid.ColumnHeadersHeight = 40;
+            grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(4, 2, 4, 2);
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            grid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCellsExceptHeaders;
+            grid.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
 
             grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(215, 235, 225);
             grid.DefaultCellStyle.SelectionForeColor = TextPrimary;

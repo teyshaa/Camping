@@ -27,31 +27,24 @@ namespace HikeManager.Views
         {
             Dock = DockStyle.Fill;
             BackColor = Theme.BackgroundColor;
+            Font = Theme.RegularFont;
 
             var layout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(20),
+                Padding = new Padding(8, 4, 8, 4),
                 ColumnCount = 1,
                 RowCount = 3
             };
 
             layout.RowStyles.Add(
-                new RowStyle(SizeType.Absolute, 60));
+                new RowStyle(SizeType.AutoSize));
 
             layout.RowStyles.Add(
                 new RowStyle(SizeType.Percent, 100));
 
             layout.RowStyles.Add(
-                new RowStyle(SizeType.Absolute, 100));
-
-            var toolbar = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.LeftToRight,
-                AutoScroll = true,
-                WrapContents = false
-            };
+                new RowStyle(SizeType.AutoSize));
 
             var addButton = CreateButton("Додати");
             var editButton = CreateButton("Редагувати");
@@ -72,10 +65,7 @@ namespace HikeManager.Views
 
             exportButton.Click += (s, e) => ExportReport();
 
-            toolbar.Controls.Add(addButton);
-            toolbar.Controls.Add(editButton);
-            toolbar.Controls.Add(deleteButton);
-            toolbar.Controls.Add(exportButton);
+            var toolbar = ViewLayout.Actions(addButton, editButton, deleteButton, exportButton);
 
             _table.Dock = DockStyle.Fill;
             _table.ReadOnly = true;
@@ -86,6 +76,11 @@ namespace HikeManager.Views
             _table.SelectionMode =
                 DataGridViewSelectionMode.FullRowSelect;
 
+            _table.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            _table.ColumnHeadersDefaultCellStyle.Padding = new Padding(2);
+            _table.RowHeadersVisible = false;
+            _table.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCellsExceptHeaders;
+            _table.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             _table.AutoGenerateColumns = false;
 
             _table.AutoSizeColumnsMode =
@@ -115,7 +110,9 @@ namespace HikeManager.Views
 
             var summary = new FlowLayoutPanel
             {
-                Dock = DockStyle.Fill,
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false
             };

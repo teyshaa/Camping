@@ -29,7 +29,7 @@ namespace HikeManager.Views
             Panel outer = new Panel
             {
                 Dock      = DockStyle.Fill,
-                Padding   = new Padding(24, 20, 24, 20),
+                Padding   = new Padding(12, 8, 12, 8),
                 BackColor = Theme.BackgroundColor
             };
 
@@ -40,19 +40,13 @@ namespace HikeManager.Views
             Theme.StyleSecondaryButton(btnClose);
             btnClose.Click += (s, e) => Close();
 
-            Panel bottomPanel = new Panel
-            {
-                Dock      = DockStyle.Bottom,
-                Height    = 52,
-                BackColor = Theme.BackgroundColor
-            };
-            btnClose.Location = new Point(bottomPanel.Width - 120, 8);
-            btnClose.Anchor   = AnchorStyles.Right | AnchorStyles.Top;
-            bottomPanel.Controls.Add(btnClose);
+            var closeRow = ViewLayout.Actions(btnClose);
+            closeRow.FlowDirection = FlowDirection.RightToLeft;
+            closeRow.Dock = DockStyle.Bottom;
 
             outer.Controls.Add(tabs);          
             outer.Controls.Add(headerCard);    
-            outer.Controls.Add(bottomPanel);   
+            outer.Controls.Add(closeRow);
 
             Controls.Add(outer);
         }
@@ -70,58 +64,24 @@ namespace HikeManager.Views
             }
 
             string difficulty = route?.Difficulty ?? "—";
-            string location   = route?.Location   ?? "—";
-            string lengthKm   = route?.LengthKm != null
-                ? $"{route.LengthKm:F1} км"
-                : "—";
-
-            Panel card = new Panel
+            var card = new TableLayoutPanel
             {
-                Dock      = DockStyle.Top,
-                Height    = 150,
-                BackColor = Theme.CardBackground,
-                Padding   = new Padding(20, 16, 20, 12),
-                Margin    = new Padding(0, 0, 0, 16)
+                Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2, BackColor = Theme.CardBackground, Padding = new Padding(12, 6, 12, 6)
             };
-
-            Label lblName = new Label
+            card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
+            card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
+            var name = new Label
             {
-                Text      = _hike.Name,
-                Font      = Theme.SubtitleFont,
-                ForeColor = Theme.PrimaryColor,
-                AutoSize  = true,
-                Location  = new Point(20, 14)
+                Text = _hike.Name, AutoSize = true, Dock = DockStyle.Fill,
+                Font = Theme.SubtitleFont, ForeColor = Theme.PrimaryColor
             };
-            card.Controls.Add(lblName);
-
-            int col1X = 20;
-            int col2X = 370;
-            int startY = 65;
-
-            AddInfoRow(card, "📅  Дата:",
-                $"{_hike.StartDate:dd.MM.yyyy}  —  {_hike.EndDate:dd.MM.yyyy}",
-                col1X, startY);
-
-            AddInfoRow(card, "🗺  Маршрут:",
-                _hike.RouteName ?? "—",
-                col1X, startY + 30);
-
-            AddInfoRow(card, "⛰  Складність:",
-                difficulty,
-                col2X, startY);
-
-            AddInfoRow(card, "🕐  Тривалість:",
-                $"{_hike.DurationDays} дн.",
-                col2X, startY + 30);
-
-            Panel divider = new Panel
-            {
-                BackColor = Theme.BorderColor,
-                Location  = new Point(0, card.Height - 1),
-                Size      = new Size(card.Width, 1),
-                Anchor    = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
-            };
-            card.Controls.Add(divider);
+            card.Controls.Add(name, 0, 0);
+            card.SetColumnSpan(name, 2);
+            AddDetail(card, 0, 1, $"Дата: {_hike.StartDate:dd.MM.yyyy} — {_hike.EndDate:dd.MM.yyyy}");
+            AddDetail(card, 1, 1, $"Складність: {difficulty}");
+            AddDetail(card, 0, 2, $"Маршрут: {_hike.RouteName ?? "—"}");
+            AddDetail(card, 1, 2, $"Тривалість: {_hike.DurationDays} дн.");
 
             return card;
         }
@@ -132,12 +92,12 @@ namespace HikeManager.Views
             {
                 Dock      = DockStyle.Fill,
                 Font      = Theme.HeaderFont,
-                Padding   = new Point(16, 8)
+                Padding   = new Point(10, 4)
             };
 
             tabs.Controls.Add(BuildParticipantsTab());
             tabs.Controls.Add(BuildEquipmentTab());
-            tabs.Controls.Add(BuildFinancesTab());
+            tabs.Controls.Add(BuildFinancesTab(tabs));
 
             return tabs;
         }
@@ -160,80 +120,27 @@ namespace HikeManager.Views
             return page;
         }
 
-        private TabPage BuildFinancesTab()
+        private TabPage BuildFinancesTab(TabControl tabs)
         {
             var page = new TabPage("💰  Фінанси") { BackColor = Theme.BackgroundColor };
             var expensesView = new ExpensesView();
             expensesView.SetHikeProvider(id => id == _hike.Id ? _hike : null);
-            expensesView.LoadHike(_hike.Id);
+            tabs.Selected += (_, e) =>
+            {
+                if (e.TabPage == page)
+                    expensesView.LoadHike(_hike.Id);
+            };
             page.Controls.Add(expensesView);
             return page;
         }
 
-        private static Panel BuildPlaceholder(string title, string description)
+        private static void AddDetail(TableLayoutPanel card, int column, int row, string text)
         {
-            Panel wrapper = new Panel { Dock = DockStyle.Fill, BackColor = Theme.CardBackground };
-            Label lblTitle = new Label
+            card.Controls.Add(new Label
             {
-                Text      = title,
-                Font      = Theme.SubtitleFont,
-                ForeColor = Theme.TextMuted,
-                AutoSize  = true,
-                TextAlign = ContentAlignment.MiddleCenter
-            };
-
-            Label lblDesc = new Label
-            {
-                Text      = description,
-                Font      = Theme.RegularFont,
-                ForeColor = Theme.TextMuted,
-                AutoSize  = false,
-                Width     = 400,
-                Height    = 60,
-                TextAlign = ContentAlignment.MiddleCenter
-            };
-
-            FlowLayoutPanel flow = new FlowLayoutPanel
-            {
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents  = false,
-                AutoSize      = true,
-                AutoSizeMode  = AutoSizeMode.GrowAndShrink
-            };
-
-            flow.Controls.Add(lblTitle);
-            flow.Controls.Add(lblDesc);
-
-            wrapper.Resize += (s, e) =>
-            {
-                flow.Location = new Point(
-                    Math.Max(0, (wrapper.Width  - flow.Width)  / 2),
-                    Math.Max(0, (wrapper.Height - flow.Height) / 2));
-            };
-
-            wrapper.Controls.Add(flow);
-            return wrapper;
-        }
-
-        private static void AddInfoRow(Panel parent, string label, string value, int x, int y)
-        {
-            parent.Controls.Add(new Label
-            {
-                Text      = label,
-                Font      = Theme.BoldFont,
-                ForeColor = Theme.TextMuted,
-                AutoSize  = true,
-                Location  = new Point(x, y)
-            });
-
-            parent.Controls.Add(new Label
-            {
-                Text      = value,
-                Font      = Theme.RegularFont,
-                ForeColor = Theme.TextPrimary,
-                AutoSize  = true,
-                Location  = new Point(x + 120, y)
-            });
+                Text = text, AutoSize = true, Dock = DockStyle.Fill,
+                Font = Theme.RegularFont, ForeColor = Theme.TextPrimary
+            }, column, row);
         }
     }
 }

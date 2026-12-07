@@ -30,43 +30,14 @@ namespace HikeManager.Views
                 BackColor = Theme.BackgroundColor
             };
 
-            Panel topPanel = new Panel
+            var lblSubtitle = new Label
             {
-                Dock = DockStyle.Top,
-                Height = 65,
-                BackColor = Theme.BackgroundColor
-            };
-
-            Label lblTitle = new Label
-            {
-                Text = "Каталог маршрутів",
-                Font = Theme.TitleFont,
-                ForeColor = Theme.PrimaryColor,
-                AutoSize = true,
-                Location = new Point(0, 5)
-            };
-
-            Label lblSubtitle = new Label
-            {
-                Text = "Перегляд, додавання, редагування та видалення гірських маршрутів",
-                Font = Theme.SmallFont,
-                ForeColor = Theme.TextMuted,
-                AutoSize = true,
-                Location = new Point(2, 42)
-            };
-
-            FlowLayoutPanel actionPanel = new FlowLayoutPanel
-            {
-                FlowDirection = FlowDirection.RightToLeft,
-                Dock = DockStyle.Right,
-                Width = 460,
-                Height = 55
+                Text = "Перегляд, додавання, редагування та видалення гірських маршрутів"
             };
 
             Button btnAdd = new Button
             {
                 Text = "+ Додати маршрут",
-                Width = 160
             };
             Theme.StylePrimaryButton(btnAdd);
             btnAdd.Click += BtnAdd_Click;
@@ -74,7 +45,6 @@ namespace HikeManager.Views
             _btnEdit = new Button
             {
                 Text = "Редагувати",
-                Width = 110,
                 Enabled = false
             };
             Theme.StyleSecondaryButton(_btnEdit);
@@ -83,7 +53,6 @@ namespace HikeManager.Views
             _btnDelete = new Button
             {
                 Text = "Видалити",
-                Width = 100,
                 Enabled = false
             };
             Theme.StyleDangerButton(_btnDelete);
@@ -92,19 +61,12 @@ namespace HikeManager.Views
             Button btnRefresh = new Button
             {
                 Text = "Оновити",
-                Width = 80
             };
             Theme.StyleSecondaryButton(btnRefresh);
             btnRefresh.Click += (s, e) => LoadRoutes();
 
-            actionPanel.Controls.Add(btnAdd);
-            actionPanel.Controls.Add(_btnDelete);
-            actionPanel.Controls.Add(_btnEdit);
-            actionPanel.Controls.Add(btnRefresh);
-
-            topPanel.Controls.Add(lblTitle);
-            topPanel.Controls.Add(lblSubtitle);
-            topPanel.Controls.Add(actionPanel);
+            var topPanel = ViewLayout.Header("Каталог маршрутів",
+                Theme.TitleFont, lblSubtitle, btnAdd, _btnEdit, _btnDelete, btnRefresh);
 
             Panel gridCard = new Panel
             {
@@ -119,6 +81,7 @@ namespace HikeManager.Views
             };
             Theme.StyleDataGridView(_grid);
             SetupGridColumns();
+            Theme.FitColumnHeaders(_grid);
 
             _grid.SelectionChanged += Grid_SelectionChanged;
             _grid.CellDoubleClick += (s, e) =>

@@ -50,94 +50,25 @@ namespace HikeManager.Views
             BackColor       = Color.FromArgb(235, 245, 235);
             Font            = new Font("Segoe UI", 10f, FontStyle.Regular);
 
-            Panel card = new Panel
-            {
-                BackColor = Theme.CardBackground,
-                Location  = new Point(20, 20),
-                Size      = new Size(445, 290),
-                Padding   = new Padding(24)
-            };
-
-            Label lblFormTitle = new Label
-            {
-                Text      = Text,
-                Font      = new Font("Segoe UI", 16f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(40, 75, 60),
-                AutoSize  = true,
-                Location  = new Point(20, 16)
-            };
-            card.Controls.Add(lblFormTitle);
-
-            int      y     = 62;
-            const int IX   = 175;
-            const int IW   = 240;
-            const int RH   = 48;
-
-            card.Controls.Add(MakeLabel("Назва походу *:", 20, y));
-            _txtName = new TextBox { Location = new Point(IX, y - 2), Width = IW, Text = _hike.Name };
-            card.Controls.Add(_txtName);
-            y += RH;
-
-            card.Controls.Add(MakeLabel("Дата початку *:", 20, y));
+            _txtName = new TextBox { Text = _hike.Name };
             _dtpStartDate = new DateTimePicker
             {
-                Location     = new Point(IX, y - 2),
-                Width        = IW,
-                Format       = DateTimePickerFormat.Custom,
-                CustomFormat = "dd.MM.yyyy",
-                Value        = _hike.StartDate
+                Format = DateTimePickerFormat.Custom, CustomFormat = "dd.MM.yyyy",
+                Value = _hike.StartDate
             };
-            card.Controls.Add(_dtpStartDate);
-            y += RH;
-
-            card.Controls.Add(MakeLabel("Маршрут *:", 20, y));
             _cboRoute = new ComboBox
             {
-                Location      = new Point(IX, y - 2),
-                Width         = IW,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                DisplayMember = "Name",
-                ValueMember   = "Id"
+                DisplayMember = "Name", ValueMember = "Id"
             };
-            card.Controls.Add(_cboRoute);
-            y += RH + 10;
-
-            _btnSave = new Button
-            {
-                Text         = "Зберегти",
-                Location     = new Point(IX, y),
-                Width        = 115,
-                DialogResult = DialogResult.None
-            };
-            _btnSave.FlatStyle                 = FlatStyle.Flat;
-            _btnSave.FlatAppearance.BorderSize = 0;
-            _btnSave.BackColor                 = Color.FromArgb(40, 75, 60);
-            _btnSave.ForeColor                 = Color.White;
-            _btnSave.Font                      = new Font("Segoe UI", 10f, FontStyle.Bold);
-            _btnSave.Cursor                    = Cursors.Hand;
-            _btnSave.Height                    = 38;
+            _btnSave = new Button { Text = "Зберегти" };
+            Theme.StylePrimaryButton(_btnSave);
             _btnSave.Click += BtnSave_Click;
+            var btnCancel = new Button { Text = "Скасувати", DialogResult = DialogResult.Cancel };
+            Theme.StyleSecondaryButton(btnCancel);
 
-            Button btnCancel = new Button
-            {
-                Text         = "Скасувати",
-                Location     = new Point(IX + 125, y),
-                Width        = 115,
-                DialogResult = DialogResult.Cancel
-            };
-            btnCancel.FlatStyle                  = FlatStyle.Flat;
-            btnCancel.FlatAppearance.BorderColor = Color.Gray;
-            btnCancel.FlatAppearance.BorderSize  = 1;
-            btnCancel.BackColor                  = Color.White;
-            btnCancel.ForeColor                  = Color.Black;
-            btnCancel.Font                       = new Font("Segoe UI", 10f, FontStyle.Bold);
-            btnCancel.Cursor                     = Cursors.Hand;
-            btnCancel.Height                     = 38;
-
-            card.Controls.Add(_btnSave);
-            card.Controls.Add(btnCancel);
-            Controls.Add(card);
-
+            ViewLayout.LayoutEditor(this, Text, _btnSave, btnCancel,
+                ("Назва походу *:", _txtName), ("Дата початку *:", _dtpStartDate), ("Маршрут *:", _cboRoute));
             AcceptButton = _btnSave;
             CancelButton = btnCancel;
 
@@ -228,15 +159,5 @@ namespace HikeManager.Views
                 ErrorHandler.Handle(ex, "Не вдалося зберегти похід", this);
             }
         }
-
-        private static Label MakeLabel(string text, int x, int y) =>
-            new Label
-            {
-                Text      = text,
-                Location  = new Point(x, y + 4),
-                AutoSize  = true,
-                Font      = Theme.BoldFont,
-                ForeColor = Theme.TextPrimary
-            };
     }
 }
