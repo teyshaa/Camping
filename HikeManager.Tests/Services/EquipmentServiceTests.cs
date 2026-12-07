@@ -36,6 +36,16 @@ namespace HikeManager.Tests.Services
         }
 
         [Fact]
+        public void Add_DuplicateAtLimitKeepsExistingQuantityAfterRejectedAddition()
+        {
+            _service.Add(TestDataFactory.CreateValidEquipmentItem(_validHikeId, "Ліхтар", 900));
+            _service.Add(TestDataFactory.CreateValidEquipmentItem(_validHikeId, "Ліхтар", 100));
+            Assert.Throws<ValidationException>(() =>
+                _service.Add(TestDataFactory.CreateValidEquipmentItem(_validHikeId, "Ліхтар", 1)));
+            Assert.Equal(1000, Assert.Single(_service.GetByHike(_validHikeId)).Quantity);
+        }
+
+        [Fact]
         public void Add_ValidItem_SavesSuccessfully()
         {
             var item = TestDataFactory.CreateValidEquipmentItem(_validHikeId, "Казанок 5л", 1);

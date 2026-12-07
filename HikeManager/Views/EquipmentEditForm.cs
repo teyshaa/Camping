@@ -40,7 +40,7 @@ namespace HikeManager.Views
             Font = Theme.RegularFont;
 
             _txtName = new TextBox();
-            _numQuantity = new NumericUpDown { Minimum = 1, Maximum = 1000 };
+            _numQuantity = new NumericUpDown { Minimum = 1, Maximum = Math.Max(EquipmentService.MaxQuantity, Item.Quantity) };
 
             _btnSave = new Button
             {

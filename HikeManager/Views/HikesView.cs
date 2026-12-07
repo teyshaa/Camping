@@ -43,7 +43,7 @@ namespace HikeManager.Views
             _lblSubtitle = new Label
             {
                 Text = ShowHistory
-                    ? "Архів завершених туристичних походів, склад груп та витрати"
+                    ? "Завершені за датою та архівовані вручну походи"
                     : "Поточні походи: керування групами, спорядженням та розрахунком витрат"
             };
 
@@ -59,12 +59,13 @@ namespace HikeManager.Views
             Theme.StyleSecondaryButton(_btnEdit);
             _btnEdit.Click += BtnEdit_Click;
 
-            _btnDelete = new Button { Text = "Видалити", Enabled = false };
+            _btnDelete = new Button { Text = ShowHistory ? "Відновити" : "До архіву", Enabled = false };
             Theme.StyleDangerButton(_btnDelete);
             _btnDelete.Click += BtnDelete_Click;
 
+            var actions = ShowHistory ? new[] { _btnDetails, _btnEdit, _btnDelete } : new[] { _btnCreate, _btnDetails, _btnEdit, _btnDelete };
             var topPanel = ViewLayout.Header(ShowHistory ? "Історія проведених походів" : "Активні та заплановані походи",
-                Theme.TitleFont, _lblSubtitle, _btnCreate, _btnDetails, _btnEdit, _btnDelete);
+                Theme.TitleFont, _lblSubtitle, actions);
 
             _grid = new DataGridView
             {
@@ -88,7 +89,7 @@ namespace HikeManager.Views
             bool hasSelection = _grid.SelectedRows.Count > 0;
             _btnDetails.Enabled = hasSelection;
             _btnEdit.Enabled = hasSelection;
-            _btnDelete.Enabled = hasSelection;
+            _btnDelete.Enabled = hasSelection && (!ShowHistory || _grid.SelectedRows[0].DataBoundItem is Hike { IsDeleted: true });
         }
 
         public void LoadData()
@@ -177,14 +178,18 @@ namespace HikeManager.Views
 
             var selected = (Hike)_grid.SelectedRows[0].DataBoundItem;
             var result = MessageBox.Show(
-                $"Ви дійсно бажаєте видалити похід «{selected.Name}»?\n\nУвага: пов'язані учасники, спорядження та витрати також будуть видалені!",
-                "Підтвердження видалення",
+                ShowHistory ? $"Зняти позначку архіву з походу «{selected.Name}»? Завершені за датою походи залишаються в історії."
+                            : $"Перенести похід «{selected.Name}» до історії? Учасники, спорядження та витрати збережуться.",
+                ShowHistory ? "Відновлення походу" : "Архівування походу",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
 
             if (result == DialogResult.Yes)
             {
-                ErrorHandler.TryRun(() => _hikeService.Delete(selected.Id), "Не вдалося видалити похід", this);
+                if (ShowHistory)
+                    ErrorHandler.TryRun(() => _hikeService.RestoreHike(selected.Id), "Не вдалося відновити похід", this);
+                else
+                    ErrorHandler.TryRun(() => _hikeService.Delete(selected.Id), "Не вдалося архівувати похід", this);
                 LoadData();
             }
         }

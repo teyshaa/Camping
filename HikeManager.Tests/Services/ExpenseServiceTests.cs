@@ -47,6 +47,13 @@ namespace HikeManager.Tests.Services
         }
 
         [Fact]
+        public void Add_OtherCategoryCanBeReadBack()
+        {
+            _service.Add(TestDataFactory.CreateValidExpense(_validHikeId, "Інше", 100m));
+            Assert.Contains(_service.GetByHike(_validHikeId), e => e.Category == "Інше" && e.Amount == 100m);
+        }
+
+        [Fact]
         public void Add_InvalidCategory_ThrowsValidationException()
         {
             var expense = TestDataFactory.CreateValidExpense(_validHikeId, "Розваги", 200m);

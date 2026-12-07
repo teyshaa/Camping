@@ -25,7 +25,7 @@ namespace HikeManager.Services
         {
             return _hikeRepository
                 .GetAll()
-                .Where(h => !h.IsDeleted)
+                .Where(h => !h.IsDeleted && h.EndDate.Date >= DateTime.Today)
                 .OrderBy(h => h.StartDate)
                 .ToList();
         }
@@ -34,7 +34,7 @@ namespace HikeManager.Services
         {
             return _hikeRepository
                 .GetAll()
-                .Where(h => h.IsDeleted)
+                .Where(h => h.IsDeleted || h.EndDate.Date < DateTime.Today)
                 .OrderByDescending(h => h.StartDate)
                 .ToList();
         }
@@ -57,10 +57,12 @@ namespace HikeManager.Services
             if (hike.Id <= 0)
                 throw new ValidationException("Некоректний ідентифікатор походу для оновлення.");
 
-            if (_hikeRepository.GetById(hike.Id) == null)
+            var saved = _hikeRepository.GetById(hike.Id);
+            if (saved == null)
                 throw new ValidationException("Похід із вказаним ID не знайдено.");
 
-            Validate(hike);
+            hike.IsDeleted = saved.IsDeleted;
+            Validate(hike, saved.RouteId);
             _hikeRepository.Update(hike);
             AppLogger.Info($"Оновлено похід Id={hike.Id}");
         }
@@ -101,7 +103,7 @@ namespace HikeManager.Services
             AppLogger.Warning($"Похід Id={id} видалено остаточно разом з пов'язаними даними");
         }
 
-        private void Validate(Hike hike)
+        private void Validate(Hike hike, int? originalRouteId = null)
         {
             if (hike == null)
                 throw new ValidationException("Дані походу не можуть бути порожніми.");
@@ -127,7 +129,10 @@ namespace HikeManager.Services
             if (hike.RouteId <= 0)
                 throw new ValidationException("Необхідно обрати маршрут для походу.");
 
-            if (_routeService.GetById(hike.RouteId) == null)
+            var route = _routeService.GetById(hike.RouteId);
+            if (route != null && route.IsDeleted && originalRouteId != hike.RouteId)
+                throw new ValidationException("Оберіть маршрут з активного каталогу.");
+            if (route == null)
                 throw new ValidationException(
                     $"Маршрут з ID {hike.RouteId} не знайдено. Оберіть коректний маршрут.");
         }

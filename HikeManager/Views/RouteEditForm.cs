@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using HikeManager.Models;
+using HikeManager.Services;
 
 namespace HikeManager.Views
 {
@@ -59,7 +60,7 @@ namespace HikeManager.Views
             _numLengthKm = new NumericUpDown
             {
                 Minimum = 0,
-                Maximum = 5000,
+                Maximum = Math.Max((decimal)RouteService.MaxLengthKm, (decimal)(RouteData.LengthKm ?? 0)),
                 DecimalPlaces = 1,
                 Increment = 0.5m,
                 Value = RouteData.LengthKm.HasValue ? (decimal)RouteData.LengthKm.Value : 0

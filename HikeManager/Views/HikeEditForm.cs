@@ -35,6 +35,7 @@ namespace HikeManager.Views
                       Id        = existingHike!.Id,
                       Name      = existingHike.Name,
                       StartDate = existingHike.StartDate,
+                      IsDeleted = existingHike.IsDeleted,
                       RouteId   = existingHike.RouteId
                   }
                 : new Hike { StartDate = DateTime.Today };
@@ -81,6 +82,12 @@ namespace HikeManager.Views
             {
                 List<Route> routes = _routeService.GetAll();
 
+                if (_isEditMode && !routes.Exists(route => route.Id == _hike.RouteId))
+                {
+                    var original = _routeService.GetById(_hike.RouteId);
+                    if (original != null) routes.Add(original);
+                }
+
                 if (routes.Count == 0)
                 {
                     _btnSave.Enabled = false;
@@ -106,7 +113,7 @@ namespace HikeManager.Views
                     if (_cboRoute.SelectedValue == null ||
                         (int)_cboRoute.SelectedValue != _hike.RouteId)
                     {
-                        _cboRoute.SelectedIndex = 0;
+                        _cboRoute.SelectedIndex = -1;
                     }
                 }
                 else if (_cboRoute.Items.Count > 0)
