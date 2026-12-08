@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using HikeManager.Models;
+using HikeManager.Services;
 
 namespace HikeManager.Views
 {
@@ -45,97 +46,28 @@ namespace HikeManager.Views
             BackColor = Theme.BackgroundColor;
             Font = Theme.RegularFont;
 
-            Panel card = new Panel
-            {
-                BackColor = Theme.CardBackground,
-                Location = new Point(20, 20),
-                Size = new Size(465, 395),
-                Padding = new Padding(24)
-            };
-
-            Label lblTitle = new Label
-            {
-                Text = Text,
-                Font = Theme.SubtitleFont,
-                ForeColor = Theme.PrimaryColor,
-                AutoSize = true,
-                Location = new Point(20, 16)
-            };
-            card.Controls.Add(lblTitle);
-
-            int currentY = 60;
-            const int labelWidth = 140;
-            const int inputWidth = 260;
-            const int rowHeight = 44;
-
-            Label lblName = CreateFieldLabel("Назва маршруту *:", 20, currentY);
-            _txtName = new TextBox
-            {
-                Location = new Point(labelWidth + 30, currentY),
-                Width = inputWidth,
-                Text = RouteData.Name
-            };
-            card.Controls.Add(lblName);
-            card.Controls.Add(_txtName);
-            currentY += rowHeight;
-
-            Label lblLocation = CreateFieldLabel("Локація / Регіон:", 20, currentY);
-            _txtLocation = new TextBox
-            {
-                Location = new Point(labelWidth + 30, currentY),
-                Width = inputWidth,
-                Text = RouteData.Location ?? string.Empty
-            };
-            card.Controls.Add(lblLocation);
-            card.Controls.Add(_txtLocation);
-            currentY += rowHeight;
-
-            Label lblDifficulty = CreateFieldLabel("Складність *:", 20, currentY);
-            _cboDifficulty = new ComboBox
-            {
-                Location = new Point(labelWidth + 30, currentY),
-                Width = inputWidth,
-                DropDownStyle = ComboBoxStyle.DropDownList
-            };
+            _txtName = new TextBox { Text = RouteData.Name };
+            _txtLocation = new TextBox { Text = RouteData.Location ?? string.Empty };
+            _cboDifficulty = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             _cboDifficulty.Items.AddRange(new object[] { "Легкий", "Середній", "Складний" });
             _cboDifficulty.SelectedItem = string.IsNullOrWhiteSpace(RouteData.Difficulty) ? "Легкий" : RouteData.Difficulty;
-            card.Controls.Add(lblDifficulty);
-            card.Controls.Add(_cboDifficulty);
-            currentY += rowHeight;
-
-            Label lblDuration = CreateFieldLabel("Тривалість (днів) *:", 20, currentY);
             _numDurationDays = new NumericUpDown
             {
-                Location = new Point(labelWidth + 30, currentY),
-                Width = inputWidth,
                 Minimum = 1,
                 Maximum = 365,
                 Value = Math.Max(1, RouteData.DurationDays)
             };
-            card.Controls.Add(lblDuration);
-            card.Controls.Add(_numDurationDays);
-            currentY += rowHeight;
-
-            Label lblLength = CreateFieldLabel("Довжина (км):", 20, currentY);
             _numLengthKm = new NumericUpDown
             {
-                Location = new Point(labelWidth + 30, currentY),
-                Width = inputWidth,
                 Minimum = 0,
-                Maximum = 5000,
+                Maximum = Math.Max((decimal)RouteService.MaxLengthKm, (decimal)(RouteData.LengthKm ?? 0)),
                 DecimalPlaces = 1,
                 Increment = 0.5m,
                 Value = RouteData.LengthKm.HasValue ? (decimal)RouteData.LengthKm.Value : 0
             };
-            card.Controls.Add(lblLength);
-            card.Controls.Add(_numLengthKm);
-            currentY += rowHeight + 10;
-
             Button btnSave = new Button
             {
                 Text = "Зберегти",
-                Location = new Point(labelWidth + 30, currentY),
-                Width = 125,
                 DialogResult = DialogResult.None
             };
             Theme.StylePrimaryButton(btnSave);
@@ -144,31 +76,17 @@ namespace HikeManager.Views
             Button btnCancel = new Button
             {
                 Text = "Скасувати",
-                Location = new Point(labelWidth + 165, currentY),
-                Width = 125,
                 DialogResult = DialogResult.Cancel
             };
             Theme.StyleSecondaryButton(btnCancel);
 
-            card.Controls.Add(btnSave);
-            card.Controls.Add(btnCancel);
-
-            Controls.Add(card);
+            ViewLayout.LayoutEditor(this, Text, btnSave, btnCancel,
+                ("Назва маршруту *:", _txtName), ("Локація / Регіон:", _txtLocation),
+                ("Складність *:", _cboDifficulty), ("Тривалість (днів) *:", _numDurationDays),
+                ("Довжина (км):", _numLengthKm));
 
             AcceptButton = btnSave;
             CancelButton = btnCancel;
-        }
-
-        private static Label CreateFieldLabel(string text, int x, int y)
-        {
-            return new Label
-            {
-                Text = text,
-                Location = new Point(x, y + 4),
-                AutoSize = true,
-                Font = Theme.BoldFont,
-                ForeColor = Theme.TextPrimary
-            };
         }
 
         private void BtnSave_Click(object? sender, EventArgs e)

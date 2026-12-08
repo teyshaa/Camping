@@ -38,65 +38,29 @@ namespace HikeManager.Views
             Panel container = new Panel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(20, 15, 20, 15),
+                Padding = new Padding(8, 4, 8, 4),
                 BackColor = Theme.BackgroundColor
-            };
-
-            Panel topPanel = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 60,
-                BackColor = Theme.BackgroundColor
-            };
-
-            Label lblTitle = new Label
-            {
-                Text = "👥 Учасники походу",
-                Font = Theme.SubtitleFont,
-                ForeColor = Theme.PrimaryColor,
-                AutoSize = true,
-                Location = new Point(0, 5)
             };
 
             _lblCounter = new Label
             {
-                Text = "Всього зареєстровано: 0",
-                Font = Theme.SmallFont,
-                ForeColor = Theme.TextMuted,
-                AutoSize = true,
-                Location = new Point(2, 34)
+                Text = "Всього зареєстровано: 0"
             };
 
-            topPanel.Controls.Add(lblTitle);
-            topPanel.Controls.Add(_lblCounter);
-
-            FlowLayoutPanel actionPanel = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Right,
-                FlowDirection = FlowDirection.LeftToRight,
-                AutoSize = true,
-                WrapContents = false,
-                Height = 45,
-                Padding = new Padding(0, 5, 0, 0)
-            };
-
-            _btnAdd = new Button { Text = "+ Додати учасника", Width = 150 };
+            _btnAdd = new Button { Text = "+ Додати учасника" };
             Theme.StylePrimaryButton(_btnAdd);
             _btnAdd.Click += BtnAdd_Click;
 
-            _btnEdit = new Button { Text = "Редагувати", Width = 110, Enabled = false };
+            _btnEdit = new Button { Text = "Редагувати", Enabled = false };
             Theme.StyleSecondaryButton(_btnEdit);
             _btnEdit.Click += BtnEdit_Click;
 
-            _btnDelete = new Button { Text = "Видалити", Width = 100, Enabled = false };
+            _btnDelete = new Button { Text = "Видалити", Enabled = false };
             Theme.StyleDangerButton(_btnDelete);
             _btnDelete.Click += BtnDelete_Click;
 
-            actionPanel.Controls.Add(_btnAdd);
-            actionPanel.Controls.Add(_btnEdit);
-            actionPanel.Controls.Add(_btnDelete);
-
-            topPanel.Controls.Add(actionPanel);
+            var topPanel = ViewLayout.Header("Учасники походу",
+                Theme.SubtitleFont, _lblCounter, _btnAdd, _btnEdit, _btnDelete);
 
             _grid = new DataGridView
             {
@@ -152,6 +116,7 @@ namespace HikeManager.Views
                 _grid.Columns["Note"].FillWeight = 30;
             }
 
+            Theme.FitColumnHeaders(_grid);
             UpdateButtonsState();
         }
 

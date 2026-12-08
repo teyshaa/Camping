@@ -38,20 +38,13 @@ namespace HikeManager.Views
             this.BackColor = Theme.BackgroundColor;
             this.Font = Theme.RegularFont;
 
-            Label lblFullName = new Label { Text = "ПІБ *", Location = new Point(24, 18), AutoSize = true, Font = Theme.BoldFont, ForeColor = Theme.TextPrimary };
-            _txtFullName = new TextBox { Location = new Point(24, 42), Width = 355, Font = Theme.RegularFont };
-
-            Label lblPhone = new Label { Text = "Телефон (напр. +380501234567)", Location = new Point(24, 82), AutoSize = true, Font = Theme.BoldFont, ForeColor = Theme.TextPrimary };
-            _txtPhone = new TextBox { Location = new Point(24, 106), Width = 355, Font = Theme.RegularFont };
-
-            Label lblNote = new Label { Text = "Примітка", Location = new Point(24, 146), AutoSize = true, Font = Theme.BoldFont, ForeColor = Theme.TextPrimary };
-            _txtNote = new TextBox { Location = new Point(24, 170), Width = 355, Font = Theme.RegularFont };
+            _txtFullName = new TextBox();
+            _txtPhone = new TextBox();
+            _txtNote = new TextBox();
 
             _btnSave = new Button
             {
                 Text = "Зберегти",
-                Location = new Point(165, 230),
-                Width = 100,
                 DialogResult = DialogResult.None
             };
             Theme.StylePrimaryButton(_btnSave);
@@ -60,8 +53,6 @@ namespace HikeManager.Views
             _btnCancel = new Button
             {
                 Text = "Скасувати",
-                Location = new Point(275, 230),
-                Width = 100,
                 DialogResult = DialogResult.Cancel
             };
             Theme.StyleSecondaryButton(_btnCancel);
@@ -70,14 +61,8 @@ namespace HikeManager.Views
             this.AcceptButton = _btnSave;
             this.CancelButton = _btnCancel;
 
-            this.Controls.Add(lblFullName);
-            this.Controls.Add(_txtFullName);
-            this.Controls.Add(lblPhone);
-            this.Controls.Add(_txtPhone);
-            this.Controls.Add(lblNote);
-            this.Controls.Add(_txtNote);
-            this.Controls.Add(_btnSave);
-            this.Controls.Add(_btnCancel);
+            ViewLayout.LayoutEditor(this, null, _btnSave, _btnCancel,
+                ("ПІБ *", _txtFullName), ("Телефон (напр. +380501234567)", _txtPhone), ("Примітка", _txtNote));
         }
 
         private void LoadData()

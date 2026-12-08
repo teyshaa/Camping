@@ -115,7 +115,7 @@ namespace HikeManager.Tests.Services
         [Fact]
         public void RestoreHike_ArchivedHike_ReturnsToActiveList()
         {
-            var hike = TestDataFactory.CreateValidHike(_validRouteId, "Похід для відновлення");
+            var hike = TestDataFactory.CreateValidHike(_validRouteId, "Похід для відновлення", DateTime.Today);
             _hikeService.Create(hike);
             _hikeService.Delete(hike.Id);
 
@@ -129,11 +129,38 @@ namespace HikeManager.Tests.Services
         }
 
         [Fact]
+        public void Update_ArchivedHikeKeepsStatusAndOriginalArchivedRoute()
+        {
+            var hike = TestDataFactory.CreateValidHike(_validRouteId, "До змін", DateTime.Today);
+            _hikeService.Create(hike);
+            _hikeService.Delete(hike.Id);
+            _routeService.Delete(_validRouteId);
+            hike.Name = "Після змін";
+            _hikeService.Update(hike);
+            var saved = _hikeService.GetById(hike.Id)!;
+            Assert.True(saved.IsDeleted);
+            Assert.Equal(_validRouteId, saved.RouteId);
+            Assert.Equal(hike.Name, saved.Name);
+            Assert.Throws<ValidationException>(() => _hikeService.Create(TestDataFactory.CreateValidHike(_validRouteId)));
+        }
+
+        [Fact]
+        public void FinishedHikeRemainsInHistoryAfterRestore()
+        {
+            var hike = TestDataFactory.CreateValidHike(_validRouteId, "Завершений", DateTime.Today.AddYears(-1));
+            _hikeService.Create(hike);
+            _hikeService.Delete(hike.Id);
+            _hikeService.RestoreHike(hike.Id);
+            Assert.Contains(_hikeService.GetHistory(), h => h.Id == hike.Id && !h.IsDeleted);
+            Assert.DoesNotContain(_hikeService.GetActive(), h => h.Id == hike.Id);
+        }
+
+        [Fact]
         public void GetActive_MultipleHikes_ReturnsOrderedByStartDateAscending()
         {
-            var hike1 = TestDataFactory.CreateValidHike(_validRouteId, "Похід вересень", new DateTime(2026, 9, 1));
-            var hike2 = TestDataFactory.CreateValidHike(_validRouteId, "Похід липень", new DateTime(2026, 7, 1));
-            var hike3 = TestDataFactory.CreateValidHike(_validRouteId, "Похід серпень", new DateTime(2026, 8, 1));
+            var hike1 = TestDataFactory.CreateValidHike(_validRouteId, "Похід вересень", DateTime.Today.AddDays(3));
+            var hike2 = TestDataFactory.CreateValidHike(_validRouteId, "Похід липень", DateTime.Today.AddDays(1));
+            var hike3 = TestDataFactory.CreateValidHike(_validRouteId, "Похід серпень", DateTime.Today.AddDays(2));
 
             _hikeService.Create(hike1);
             _hikeService.Create(hike2);
@@ -141,6 +168,7 @@ namespace HikeManager.Tests.Services
 
             var active = _hikeService.GetActive();
 
+            Assert.True(active.Count >= 3);
             var dates = active.ConvertAll(h => h.StartDate);
             for (int i = 0; i < dates.Count - 1; i++)
             {

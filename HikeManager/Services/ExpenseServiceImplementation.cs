@@ -17,7 +17,8 @@ namespace HikeManager.Services
             "Проїзд",
             "Харчування",
             "Спорядження",
-            "Страхування"
+            "Страхування",
+            "Інше"
         };
 
         public ExpenseService(ExpenseRepository? repository = null)

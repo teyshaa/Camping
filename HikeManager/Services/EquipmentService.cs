@@ -8,6 +8,7 @@ namespace HikeManager.Services
 {
     public class EquipmentService : IEquipmentService
     {
+        public const int MaxQuantity = 1000;
         private readonly EquipmentRepository _repository;
 
         public static readonly List<(string Name, int Quantity)> DefaultBasicKit = new()
@@ -41,6 +42,8 @@ namespace HikeManager.Services
 
             if (duplicate != null)
             {
+                if (duplicate.Quantity > MaxQuantity - item.Quantity)
+                    throw new ValidationException($"Загальна кількість не може перевищувати {MaxQuantity}.");
                 duplicate.Quantity += item.Quantity;
                 _repository.Update(duplicate);
                 item.Id = duplicate.Id;
@@ -137,7 +140,7 @@ namespace HikeManager.Services
                 throw new ValidationException("Кількість повинна бути більшою або рівною 1.");
             }
 
-            if (item.Quantity > 1000)
+            if (item.Quantity > MaxQuantity)
             {
                 throw new ValidationException("Кількість не може перевищувати 1000.");
             }

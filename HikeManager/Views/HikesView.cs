@@ -40,68 +40,32 @@ namespace HikeManager.Views
                 BackColor = Theme.BackgroundColor
             };
 
-            Panel topPanel = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 65,
-                BackColor = Theme.BackgroundColor
-            };
-
-            Label lblTitle = new Label
-            {
-                Text = ShowHistory ? "Історія проведених походів" : "Активні та заплановані походи",
-                Font = Theme.TitleFont,
-                ForeColor = Theme.PrimaryColor,
-                AutoSize = true,
-                Location = new Point(0, 5)
-            };
-
             _lblSubtitle = new Label
             {
                 Text = ShowHistory
-                    ? "Архів завершених туристичних походів, склад груп та витрати"
-                    : "Поточні походи: керування групами, спорядженням та розрахунком витрат",
-                Font = Theme.SmallFont,
-                ForeColor = Theme.TextMuted,
-                AutoSize = true,
-                Location = new Point(2, 40)
+                    ? "Завершені за датою та архівовані вручну походи"
+                    : "Поточні походи: керування групами, спорядженням та розрахунком витрат"
             };
 
-            topPanel.Controls.Add(lblTitle);
-            topPanel.Controls.Add(_lblSubtitle);
-
-            FlowLayoutPanel actionPanel = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Right,
-                FlowDirection = FlowDirection.LeftToRight,
-                AutoSize = true,
-                WrapContents = false,
-                Height = 45,
-                Padding = new Padding(0, 8, 0, 0)
-            };
-
-            _btnCreate = new Button { Text = "+ Новий похід", Width = 135 };
+            _btnCreate = new Button { Text = "+ Новий похід" };
             Theme.StylePrimaryButton(_btnCreate);
             _btnCreate.Click += BtnCreate_Click;
 
-            _btnDetails = new Button { Text = "📋 Деталі (вкладки)", Width = 150, Enabled = false };
+            _btnDetails = new Button { Text = "Деталі (вкладки)", Enabled = false };
             Theme.StyleSecondaryButton(_btnDetails);
             _btnDetails.Click += BtnDetails_Click;
 
-            _btnEdit = new Button { Text = "Редагувати", Width = 110, Enabled = false };
+            _btnEdit = new Button { Text = "Редагувати", Enabled = false };
             Theme.StyleSecondaryButton(_btnEdit);
             _btnEdit.Click += BtnEdit_Click;
 
-            _btnDelete = new Button { Text = "Видалити", Width = 100, Enabled = false };
+            _btnDelete = new Button { Text = ShowHistory ? "Відновити" : "До архіву", Enabled = false };
             Theme.StyleDangerButton(_btnDelete);
             _btnDelete.Click += BtnDelete_Click;
 
-            actionPanel.Controls.Add(_btnCreate);
-            actionPanel.Controls.Add(_btnDetails);
-            actionPanel.Controls.Add(_btnEdit);
-            actionPanel.Controls.Add(_btnDelete);
-
-            topPanel.Controls.Add(actionPanel);
+            var actions = ShowHistory ? new[] { _btnDetails, _btnEdit, _btnDelete } : new[] { _btnCreate, _btnDetails, _btnEdit, _btnDelete };
+            var topPanel = ViewLayout.Header(ShowHistory ? "Історія проведених походів" : "Активні та заплановані походи",
+                Theme.TitleFont, _lblSubtitle, actions);
 
             _grid = new DataGridView
             {
@@ -125,7 +89,7 @@ namespace HikeManager.Views
             bool hasSelection = _grid.SelectedRows.Count > 0;
             _btnDetails.Enabled = hasSelection;
             _btnEdit.Enabled = hasSelection;
-            _btnDelete.Enabled = hasSelection;
+            _btnDelete.Enabled = hasSelection && (!ShowHistory || _grid.SelectedRows[0].DataBoundItem is Hike { IsDeleted: true });
         }
 
         public void LoadData()
@@ -135,6 +99,7 @@ namespace HikeManager.Views
             _grid.DataSource = data;
 
             if (_grid.Columns["Id"] != null) _grid.Columns["Id"].Visible = false;
+            if (_grid.Columns["IsDeleted"] != null) _grid.Columns["IsDeleted"].Visible = false;
             if (_grid.Columns["RouteId"] != null) _grid.Columns["RouteId"].Visible = false;
 
             if (_grid.Columns["Name"] != null)
@@ -166,6 +131,7 @@ namespace HikeManager.Views
                 _grid.Columns["EndDate"].FillWeight = 15;
             }
 
+            Theme.FitColumnHeaders(_grid);
             UpdateButtonsState();
         }
 
@@ -212,14 +178,18 @@ namespace HikeManager.Views
 
             var selected = (Hike)_grid.SelectedRows[0].DataBoundItem;
             var result = MessageBox.Show(
-                $"Ви дійсно бажаєте видалити похід «{selected.Name}»?\n\nУвага: пов'язані учасники, спорядження та витрати також будуть видалені!",
-                "Підтвердження видалення",
+                ShowHistory ? $"Зняти позначку архіву з походу «{selected.Name}»? Завершені за датою походи залишаються в історії."
+                            : $"Перенести похід «{selected.Name}» до історії? Учасники, спорядження та витрати збережуться.",
+                ShowHistory ? "Відновлення походу" : "Архівування походу",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
 
             if (result == DialogResult.Yes)
             {
-                ErrorHandler.TryRun(() => _hikeService.Delete(selected.Id), "Не вдалося видалити похід", this);
+                if (ShowHistory)
+                    ErrorHandler.TryRun(() => _hikeService.RestoreHike(selected.Id), "Не вдалося відновити похід", this);
+                else
+                    ErrorHandler.TryRun(() => _hikeService.Delete(selected.Id), "Не вдалося архівувати похід", this);
                 LoadData();
             }
         }
